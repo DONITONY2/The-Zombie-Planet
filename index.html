@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TheZombiePlanet</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #231f20;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #f5f5f5;
+    }
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #231f20;
+    }
+    #unity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #231f20;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #231f20;
+      transition: opacity 0.35s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    #loading h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 42px);
+      letter-spacing: 0.06em;
+    }
+    #bar {
+      width: min(420px, 70vw);
+      height: 10px;
+      border-radius: 999px;
+      background: #3a3436;
+      overflow: hidden;
+    }
+    #fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: #8bc34a;
+      transition: width 0.15s ease;
+    }
+    #status { color: #bdbdbd; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas"></canvas>
+  </div>
+
+  <div id="loading">
+    <h1>TheZombiePlanet</h1>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="status">Loading…</div>
+  </div>
+
+  <script>
+    // Standalone build: no Poki loader/template is used here.
+    // The game's Poki adapter is a no-op when the SDK is absent.
+    window.initPokiBridge = window.initPokiBridge || function () {};
+    window.PokiSDK = window.PokiSDK || {
+      init: function () { return Promise.resolve(); },
+      setDebug: function () {},
+      gameLoadingStart: function () {},
+      gameLoadingFinished: function () {},
+      gameplayStart: function () {},
+      gameplayStop: function () {},
+      commercialBreak: function () { return Promise.resolve(); },
+      rewardedBreak: function () { return Promise.resolve(false); },
+      isAdBlocked: function () { return true; },
+      measure: function () {},
+      customEvent: function () {}
+    };
+  </script>
+
+  <script src="Build/959d0edd0f0f84d59baf8b617d15131e.loader.js"></script>
+  <script>
+    (function () {
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#loading");
+      var fill = document.querySelector("#fill");
+      var status = document.querySelector("#status");
+
+      function fail(message) {
+        status.textContent = "Failed to load: " + message;
+        console.error(message);
+      }
+
+      createUnityInstance(canvas, {
+        dataUrl: "Build/4d1c8e4610c6372c8e9d5b791a7d165b.data",
+        frameworkUrl: "Build/7882f011b7e8d2ed02c782f1bd99ded7.framework.js",
+        codeUrl: "Build/41e5d9becc8b212602a4d5bfd09390b9.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Tony",
+        productName: "TheZombiePlanet",
+        productVersion: "1.0"
+      }, function (progress) {
+        var percent = Math.round(progress * 100);
+        fill.style.width = percent + "%";
+        status.textContent = "Loading… " + percent + "%";
+      }).then(function (instance) {
+        window.unityInstance = instance;
+        loading.classList.add("hidden");
+      }).catch(function (error) {
+        fail(String(error));
+      });
+    })();
+  </script>
+</body>
+</html>
